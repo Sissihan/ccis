@@ -1,0 +1,15 @@
+<!--
+  Insert this extension at the start of conf/dialplan/default.xml,
+  immediately after <context name="default">.
+
+  Do not install it as conf/dialplan/00_ccis.xml. A second
+  <context name="default"> is not merged with the vanilla context,
+  so every other extension becomes unreachable.
+-->
+    <extension name="ccis_park_unscreened">
+      <condition field="destination_number" expression="^1000$" break="on-false"/>
+      <condition field="${ccis_handled}" expression="^true$" break="on-true">
+        <anti-action application="set" data="ccis_handled=pending"/>
+        <anti-action application="park"/>
+      </condition>
+    </extension>

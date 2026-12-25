@@ -1,20 +1,20 @@
-# FreeSWITCH / ESL 可选接入说明
+# FreeSWITCH / ESL 接入说明
 
-> 当前提交的核心演示使用 `/api/call` 模拟 SIP 裁决，原因是本机没有 Docker/FreeSWITCH，无法完成真实 SIP 联调。以下内容是可选的接入方案，**未在本机验证**，不应在申报材料中写成“已完成 FreeSWITCH 实测”。
+> 服务器已安装 FreeSWITCH 1.11.5，ESL 只监听 `127.0.0.1:8021`。`freeswitch/esl_controller.py` 已用 loopback 呼叫验证：`2001 → 1000` 得到 `BLOCK / 603 / CALL_REJECTED`，`2000 → 1000` 得到 `ALLOW` 并转回拨号计划。软电话注册、双向音频和运营商中继尚未验收，申报材料中不能写成“已完成真实通话实测”。
 
 ## 1. 目标映射
 
-真实接入时，FreeSWITCH 只承担“呼叫通道”，置信度服务仍然由 CCIS 提供：
+FreeSWITCH 只承担呼叫通道，裁决仍由 CCIS 提供：
 
 ```text
-SIP INVITE
-  → FreeSWITCH 收到呼叫
+SIP INVITE 或 loopback 呼叫 1000
+  → 拨号计划先 park
   → ESL 控制器读取主叫号码
-  → HTTP 查询 CCIS /api/query/{number}
+  → HTTP POST /api/call
   → 按白名单/号段/全局/公共库裁决
-  → 拦截：respond 603 Decline
-  → 接续：bridge 到被叫分机
-  → 将 P-Spam-Indicator 写入 SIP 头域或通道变量
+  → 拦截：respond 603，并以 CALL_REJECTED 结束
+  → 接续：transfer 回 1000，再走默认分机拨号计划
+  → 将 P-Spam-Indicator 写入通道变量 sip_h_P-Spam-Indicator
 ```
 
 ## 2. 分机规划
@@ -26,67 +26,40 @@ SIP INVITE
 | `2001` | 疑似/垃圾主叫测试分机 |
 | `2002` | 备用测试分机 |
 
-软电话可用 Zoiper、Linphone 或 MicroSIP 注册。
+软电话可用 Zoiper、Linphone 或 MicroSIP 注册。当前实验床的 SIP 也只绑在本机回环地址。
 
-## 3. Docker 部署建议
+## 3. 本机文件
 
-如果目标机器有 Docker，可用 Host 网络模式规避 SIP/RTP 的 NAT 端口映射：
+| 文件 | 作用 |
+|---|---|
+| `freeswitch/esl_controller.py` | 入站 ESL 控制器 |
+| `freeswitch/00_ccis.xml` | 插入 `conf/dialplan/default.xml` 的 default 上下文开头 |
+| `freeswitch/start-controller.cmd` | 启动控制器 |
+| `freeswitch/test_controller.py` | loopback 验收 |
 
-```yaml
-services:
-  freeswitch:
-    image: <你的 FreeSWITCH 镜像>
-    network_mode: host
-    volumes:
-      - ./conf:/etc/freeswitch
-    restart: unless-stopped
-```
+不要把 `00_ccis.xml` 存成单独的 `conf/dialplan/00_ccis.xml`。同名 `default` 上下文不会合并。
 
-不建议在 bridge 网络下直接跑 SIP/RTP；如必须使用 bridge，需要显式映射 5060/udp、5060/tcp 和 RTP 端口段，并处理 NAT。
+这台 Windows 版 FreeSWITCH 没有 `uuid_respond` API。拦截时控制器执行 `uuid_broadcast <uuid> respond::603 aleg`，再 `uuid_kill <uuid> CALL_REJECTED`。
 
-## 4. ESL 控制器伪代码
+## 4. 已验证的 loopback 结果
 
-```python
-# 仅示意裁决顺序，不是可直接运行的完整 ESL 客户端
-def on_channel_create(event):
-    caller = event.headers["Caller-Caller-ID-Number"]
-    cloud = http_get(f"/api/query/{caller}")          # state, score, version
+在服务器本机执行 `python freeswitch/test_controller.py`：
 
-    if caller in whitelist:
-        decision = "ALLOW"
-    elif any(caller.startswith(p) for p in segment_allow):
-        decision = "ALLOW"
-    elif global_mode == "block_all_suspect" and cloud["state"] == "SUSPECT":
-        decision = "BLOCK"
-    elif cloud["state"] == "BLOCKED":
-        decision = "BLOCK"
-    elif cloud["state"] == "SUSPECT":
-        decision = "WARN"
-    else:
-        decision = "ALLOW"
-
-    set_channel_var("ccis_decision", decision)
-    set_channel_var("ccis_header", cloud["sip_header"])
-
-    if decision == "BLOCK":
-        respond(603)
-    elif decision == "WARN":
-        play_prompt("疑似号码，请注意防范")
-        bridge("user/1000")
-    else:
-        bridge("user/1000")
-```
+- `2001` 当前为 `BLOCKED`，控制器记录 `decision=BLOCK sip=603`，呼叫以 `CALL_REJECTED` 结束；
+- `2000` 当前为白名单号码，控制器记录 `decision=ALLOW sip=200`，`uuid_transfer` 成功；
+- 因为 `1000` 尚未用软电话注册，放行后的 bridge 以 `NO_ROUTE_DESTINATION` 结束。这只说明分机未注册，不说明裁决失败。
 
 ## 5. 真实联调验收清单
 
+- [x] FreeSWITCH 已安装，ESL 可认证并执行 `api status`；
+- [x] 未裁决的 `1000` 会先 park，控制器能查询 `/api/call`；
+- [x] `BLOCKED` 时呼叫被拒绝；
+- [x] `NORMAL` / 白名单时呼叫被转回拨号计划；
 - [ ] FreeSWITCH 能注册 `1000/2000/2001` 三个分机；
-- [ ] `2001 → 1000` 能触发 ESL `CHANNEL_CREATE`；
-- [ ] 控制器能查询 `/api/query/2001` 并拿到 `state/version`；
-- [ ] `BLOCKED` 时返回 603，软电话显示拒接；
-- [ ] `NORMAL` 时 bridge 成功，双向音频正常；
+- [ ] 软电话上 `2001 → 1000` 显示拒接；
+- [ ] 软电话上 `2000 → 1000` bridge 成功，双向音频正常；
 - [ ] 申诉后再次呼叫能接通；
-- [ ] SIP 抓包中能看到 `P-Spam-Indicator`，或至少能在通道变量中看到；
-- [ ] 记录版本号、时间、节点缓存变化，作为联调证据。
+- [ ] SIP 抓包中能看到 `P-Spam-Indicator`。
 
 ## 6. 答辩口径
 
@@ -96,4 +69,4 @@ def on_channel_create(event):
 
 如果评委问“FreeSWITCH 是否已联调”：
 
-> 当前提交版本以本地 SIP 决策模拟为主，FreeSWITCH/ESL 是可选接入层，未在本机完成联调；申报材料中已如实标注。核心闭环（去重、晋升、回滚、版本失效）已通过自动化测试和真实 HTTP 流程验证。
+> 本地实验床已经装好 FreeSWITCH，ESL 控制器能按 CCIS 裁决拦截或放行 loopback 呼叫。软电话注册和双向音频还没有做完，所以不能把它说成完整通话实测。核心闭环（去重、晋升、回滚、版本失效）仍以自动化测试和 HTTP 流程为准。
