@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>置信铃盾 CCIS · 投诉与申诉</title>
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/styles.css">
+  <link rel="stylesheet" href="static/product.css">
+</head>
+<body class="product-body">
+<div class="ambient"></div>
+<header class="topbar product-topbar">
+  <div class="brand">
+    <img class="brand-mark" src="static/logo.svg" alt="置信铃盾">
+    <div>
+      <div class="brand-line"><span class="brand-name">置信铃盾</span><span class="brand-badge">CCIS</span></div>
+      <div class="brand-sub">手机端 · 投诉 / 申诉 / 进度查询</div>
+    </div>
+  </div>
+  <div class="product-nav"><a href="index.html">演示台</a><a href="admin.html">管理后台</a></div>
+</header>
+
+<main class="product-shell mobile-page">
+  <div class="product-hero" style="grid-template-columns:1fr;padding:18px 0">
+    <div>
+      <div class="product-badge">MOBILE ENTRY / 号码持有人与接听者</div>
+      <h1>被骚扰，<br><span>可以留下一条可追踪的记录。</span></h1>
+      <p>标记只代表一次匿名信号；投诉是带证据、有工单号的正式记录；申诉是号码持有人对拦截结果的异议。三者分开处理，避免把“很多人标记”直接当成“号码有罪”。</p>
+    </div>
+  </div>
+
+  <section class="mobile-card">
+    <nav class="mobile-tabs" id="tabs">
+      <button class="mobile-tab active" data-tab="complaint">我要投诉</button>
+      <button class="mobile-tab" data-tab="appeal">号码申诉</button>
+      <button class="mobile-tab" data-tab="status">进度查询</button>
+    </nav>
+
+    <section id="page-complaint">
+      <div class="panel-head"><div><span class="kicker">COMPLAINT</span><h3>投诉骚扰电话</h3></div><span class="product-badge amber">生成工单号</span></div>
+      <div class="mobile-note">请填写你实际接到的号码与场景。投诉材料只用于号码复核，联系方式会脱敏展示；不会公开你的身份。</div>
+      <div class="form-2">
+        <label class="field">被投诉号码<input id="cNumber" inputmode="tel" placeholder="例如 2001"></label>
+        <label class="field">投诉类型<select id="cCategory"></select></label>
+      </div>
+      <label class="field" style="margin-top:12px">发生了什么<textarea id="cDesc" placeholder="例如：对方自称平台客服，要求提供验证码；或连续推销装修。"></textarea></label>
+      <label class="field" style="margin-top:12px">证据说明（选填）<textarea id="cEvidence" placeholder="通话时间、通话次数、对方话术、是否有录音等；不要上传身份证等敏感信息。"></textarea></label>
+      <label class="field" style="margin-top:12px">联系方式（选填）<input id="cContact" placeholder="手机号或邮箱，仅用于处理进度通知"></label>
+      <div class="check consent-box"><input type="checkbox" id="cConsent"><label for="cConsent" style="display:block">我已阅读并同意：以上信息仅用于号码复核与工单处理，联系方式脱敏展示，可按平台规则申请撤回。</label></div>
+      <div class="actions"><button class="btn primary" id="btnComplaint">提交投诉</button></div>
+      <div class="success-box product-hide" id="complaintResult"></div>
+      <div class="error-box product-hide" id="complaintError"></div>
+    </section>
+
+    <section id="page-appeal" class="product-hide">
+      <div class="panel-head"><div><span class="kicker">APPEAL</span><h3>号码持有人申诉</h3></div><span class="product-badge">管理员复核</span></div>
+      <div class="mobile-note">仅当号码当前处于 BLOCKED 或 SUSPECT 状态时可提交。申诉不会立即解除拦截，需管理员复核；通过后版本 +1 并进入冷却期。</div>
+      <div class="form-2">
+        <label class="field">被拦截号码<input id="aNumber" inputmode="tel" placeholder="例如 2001"></label>
+        <label class="field">申诉人身份<select id="aRole"><option value="holder">号码持有人</option><option value="agent">授权代理人</option></select></label>
+      </div>
+      <label class="field" style="margin-top:12px">申诉理由<textarea id="aReason" placeholder="例如：号码被他人冒用、已停止相关业务、误拦合法业务电话。"></label>
+      <label class="field" style="margin-top:12px">证据说明（选填）<textarea id="aEvidence" placeholder="可说明入网证明、业务合同、近期通话记录等；不要上传身份证号。"></textarea></label>
+      <label class="field" style="margin-top:12px">联系方式（选填）<input id="aContact" placeholder="手机号或邮箱"></label>
+      <div class="check consent-box"><input type="checkbox" id="aConsent"><label for="aConsent" style="display:block">我确认自己是号码持有人或获授权代理人，并同意平台为复核目的处理上述材料。</label></div>
+      <div class="actions"><button class="btn primary" id="btnAppeal">提交申诉</button></div>
+      <div class="success-box product-hide" id="appealResult"></div>
+      <div class="error-box product-hide" id="appealError"></div>
+    </section>
+
+    <section id="page-status" class="product-hide">
+      <div class="panel-head"><div><span class="kicker">STATUS</span><h3>查询处理进度</h3></div></div>
+      <div class="form-2">
+        <label class="field">查询类型<select id="qType"><option value="complaint">投诉工单号</option><option value="appeal">申诉编号</option></select></label>
+        <label class="field">编号<input id="qNo" placeholder="例如 T20261203... 或 A20261203..."></label>
+      </div>
+      <div class="actions"><button class="btn primary" id="btnQuery">查询</button></div>
+      <div class="panel product-hide" id="queryResult" style="margin-top:14px"></div>
+      <div class="error-box product-hide" id="queryError"></div>
+    </section>
+  </section>
+
+  <div class="mobile-note" style="margin-top:16px">边界说明：本页面为挑战杯演示环境，号码均为测试号码；不接入真实运营商网络，不构成对真实号码的处置结论。</div>
+</main>
+<footer class="footer"><span>置信铃盾 · CCIS</span><span>手机端投诉 / 申诉入口 · 演示环境</span></footer>
+<div class="toast-line" id="toast"></div>
+<script src="static/complaint.js"></script>
+</body>
+</html>

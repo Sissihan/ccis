@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>置信铃盾 CCIS · 客服工作台</title>
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/styles.css">
+  <link rel="stylesheet" href="static/product.css">
+</head>
+<body class="product-body">
+<div class="ambient"></div>
+<header class="topbar product-topbar">
+  <div class="brand">
+    <img class="brand-mark" src="static/logo.svg" alt="置信铃盾">
+    <div><div class="brand-line"><span class="brand-name">置信铃盾</span><span class="brand-badge">CCIS</span></div><div class="brand-sub">客服工作台 · 开放 API 演示</div></div>
+  </div>
+  <div class="product-nav"><a href="index.html">演示台</a><a href="admin.html">管理后台</a><a href="complaint.html">手机投诉</a></div>
+</header>
+<main class="product-shell">
+  <div class="product-hero" style="grid-template-columns:1fr;padding:18px 0">
+    <div>
+      <div class="product-badge">CUSTOMER SERVICE / X-API-Key</div>
+      <h1>客服系统，<br><span>只拿它该拿的那一部分。</span></h1>
+      <p>本页模拟外部客服系统接入：使用 cs 角色 API Key 调用 <b>openapi/v1</b>，查看工单、写处理备注、维持或驳回；号码回滚被限制为 admin 角色。</p>
+    </div>
+  </div>
+  <section id="keyView" class="panel form-card">
+    <div class="panel-head"><div><span class="kicker">CONNECT</span><h3>连接客服 API</h3></div><span class="product-badge amber">Key 只保存在本浏览器会话</span></div>
+    <label class="field">X-API-Key<input id="apiKey" placeholder="ccis_..."></label>
+    <div class="actions"><button class="btn primary" id="btnConnect">连接</button><button class="btn ghost" id="btnClearKey">清除</button></div>
+    <div class="login-note">演示 Key 位于服务器 <b>data/openapi-key.txt</b>；正式环境应通过密钥管理服务下发，并启用 HTTPS、IP 白名单与调用配额。</div>
+    <div class="error-box product-hide" id="keyError"></div>
+  </section>
+  <section id="workView" class="product-hide">
+    <div class="product-head"><div><div class="product-badge green">客服已连接</div><h2>工单队列</h2><p id="csWho">—</p></div><button class="btn ghost small" id="btnDisconnect">断开</button></div>
+    <div class="panel">
+      <div class="panel-head"><div><span class="kicker">QUEUE</span><h3>待处理工单</h3></div><span class="product-badge" id="csCount">0 条</span></div>
+      <div class="toolbar"><select id="csStatus"><option value="">全部状态</option><option value="OPEN">待受理</option><option value="TRIAGED">已受理</option><option value="INVESTIGATING">调查中</option><option value="RESOLVED">已处理</option></select><button class="btn primary small" id="btnCsSearch">刷新</button></div>
+      <div class="table-wrap"><table class="queue"><thead><tr><th>工单</th><th>号码</th><th>类型</th><th>优先级</th><th>状态</th><th>提交</th></tr></thead><tbody id="csTable"></tbody></table></div>
+    </div>
+    <div class="panel product-hide" id="csDetail" style="margin-top:16px">
+      <div class="panel-head"><div><span class="kicker">TICKET</span><h3 id="csTitle">工单详情</h3></div><span class="product-badge" id="csBadge"></span></div>
+      <div class="detail-grid"><div id="csMain"></div><div id="csSide"></div></div>
+    </div>
+  </section>
+</main>
+<footer class="footer"><span>置信铃盾 · CCIS</span><span>开放 API 客服工作台 · 非运营商现网</span></footer>
+<div class="toast-line" id="toast"></div>
+<script src="static/cs.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#061426"/><stop offset="1" stop-color="#0a1f36"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#43d7ff"/><stop offset="1" stop-color="#1c9cc9"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9c8bff"/><stop offset="1" stop-color="#6a58d6"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4be0b0"/><stop offset="1" stop-color="#1ba77f"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="760" fill="url(#bg)"/>
+  <g opacity=".08" stroke="#7fd8ff" stroke-width="1">
+    <path d="M0 120 H1280 M0 240 H1280 M0 360 H1280 M0 480 H1280 M0 600 H1280"/>
+    <path d="M160 0 V760 M320 0 V760 M480 0 V760 M640 0 V760 M800 0 V760 M960 0 V760 M1120 0 V760"/>
+  </g>
+  <text x="64" y="72" fill="#eaf5ff" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="38" font-weight="700">置信铃盾 CCIS · 系统架构</text>
+  <text x="66" y="108" fill="#8fa9c2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" letter-spacing="2">Confidence-based Collaborative Interception System</text>
+  <text x="64" y="700" fill="#66839b" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13">本地原型 · 非运营商实测 · 单节点演示</text>
+
+  <!-- Module A -->
+  <g>
+    <rect x="64" y="168" width="440" height="330" rx="20" fill="#0c2339" stroke="#2e6d92" stroke-width="1.5"/>
+    <rect x="64" y="168" width="440" height="8" rx="4" fill="url(#cyan)"/>
+    <text x="92" y="216" fill="#43d7ff" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2">MODULE A</text>
+    <text x="92" y="250" fill="#eaf5ff" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="24" font-weight="700">云端置信度服务</text>
+    <text x="92" y="276" fill="#8fa9c2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13">Cloud Confidence Service</text>
+    <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" fill="#cfe5f5">
+      <text x="92" y="318">· 令牌摘要注册与一次性消费</text>
+      <text x="92" y="348">· 组合哈希去重：号码 + 类型 + 时间窗 + 令牌摘要</text>
+      <text x="92" y="378">· 信誉分衰减 + 类型权重</text>
+      <text x="92" y="408">· 归一化熵交叉验证 + 类型一致比例</text>
+      <text x="92" y="438">· 状态机：NORMAL → SUSPECT → BLOCKED → COOLDOWN</text>
+      <text x="92" y="468">· 申诉回滚、版本递增、已消费摘要绑定</text>
+    </g>
+  </g>
+
+  <!-- Module B -->
+  <g>
+    <rect x="600" y="168" width="300" height="330" rx="20" fill="#0c2339" stroke="#2e6d92" stroke-width="1.5"/>
+    <rect x="600" y="168" width="300" height="8" rx="4" fill="url(#green)"/>
+    <text x="628" y="216" fill="#4be0b0" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2">MODULE B</text>
+    <text x="628" y="250" fill="#eaf5ff" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="24" font-weight="700">被叫侧拦截</text>
+    <text x="628" y="276" fill="#8fa9c2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13">Called-side Enforcement</text>
+    <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" fill="#cfe5f5">
+      <text x="628" y="318">· 解析主叫号码</text>
+      <text x="628" y="348">· 查询云端状态 / 版本</text>
+      <text x="628" y="378">· 本地规则缓存比对</text>
+      <text x="628" y="408">· 白名单 &gt; 号段 &gt; 全局 &gt; 公共库</text>
+      <text x="628" y="438">· 执行 200 / 180 / 603</text>
+      <text x="628" y="468">· 接收失效广播、周期审计</text>
+    </g>
+  </g>
+
+  <!-- Module C -->
+  <g>
+    <rect x="960" y="168" width="256" height="330" rx="20" fill="#0c2339" stroke="#2e6d92" stroke-width="1.5"/>
+    <rect x="960" y="168" width="256" height="8" rx="4" fill="url(#violet)"/>
+    <text x="988" y="216" fill="#9c8bff" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2">MODULE C</text>
+    <text x="988" y="250" fill="#eaf5ff" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="24" font-weight="700">标记端</text>
+    <text x="988" y="276" fill="#8fa9c2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13">Reporter / Web UI</text>
+    <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" fill="#cfe5f5">
+      <text x="988" y="318">· 浏览器生成匿名令牌</text>
+      <text x="988" y="348">· 仅注册 SHA-256 摘要</text>
+      <text x="988" y="378">· 号码 + 类型 + 粗化时间窗</text>
+      <text x="988" y="408">· 粗化归属地 + 运营商</text>
+      <text x="988" y="438">· 展示“不含身份字段”</text>
+      <text x="988" y="468">· 一键场景：合法/刷标/重刷</text>
+    </g>
+  </g>
+
+  <!-- Arrows -->
+  <g stroke-width="2.2" fill="none">
+    <path d="M504 330 C548 330 560 330 600 330" stroke="#43d7ff"/>
+    <path d="M600 390 C560 390 548 390 504 390" stroke="#43d7ff"/>
+    <path d="M900 330 C930 330 940 330 960 330" stroke="#9c8bff"/>
+    <path d="M960 390 C940 390 930 390 900 390" stroke="#9c8bff"/>
+  </g>
+  <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11" fill="#8fa9c2">
+    <text x="514" y="316">状态查询</text>
+    <text x="514" y="384">失效广播</text>
+    <text x="906" y="316">摘要上报</text>
+    <text x="906" y="384">状态回显</text>
+  </g>
+
+  <!-- Bottom strip -->
+  <g>
+    <rect x="64" y="552" width="1152" height="104" rx="16" fill="#081b30" stroke="#1e4060"/>
+    <text x="88" y="590" fill="#43d7ff" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" letter-spacing="2">SIGNAL &amp; DATA CHANNELS</text>
+    <text x="88" y="620" fill="#cfe5f5" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14">同步通道：呼叫发生时查询 state / score / version，影响当前呼叫。</text>
+    <text x="88" y="644" fill="#cfe5f5" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14">异步通道：申诉回滚后推送 {number, version}，清除被叫侧已缓存的旧规则。</text>
+    <text x="720" y="620" fill="#8fa9c2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13">本地原型：SQLite + FastAPI + 单页 Web + 模拟 SIP 裁决</text>
+    <text x="720" y="644" fill="#8fa9c2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13">可选扩展：FreeSWITCH / ESL；PPCA 作为从属权利要求 4 的扩展</text>
+  </g>
+</svg>

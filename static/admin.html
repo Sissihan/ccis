@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>置信铃盾 CCIS · 管理后台</title>
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/styles.css">
+  <link rel="stylesheet" href="static/product.css">
+</head>
+<body class="product-body">
+<div class="ambient"></div>
+<header class="topbar product-topbar">
+  <div class="brand">
+    <img class="brand-mark" src="static/logo.svg" alt="置信铃盾">
+    <div>
+      <div class="brand-line"><span class="brand-name">置信铃盾</span><span class="brand-badge">CCIS</span></div>
+      <div class="brand-sub">管理后台 · 投诉工单 · 策略与审计</div>
+    </div>
+  </div>
+  <div class="product-nav">
+    <a href="index.html">演示台</a>
+    <a href="complaint.html">手机投诉</a>
+    <a href="cs.html">客服工作台</a>
+  </div>
+</header>
+
+<main class="product-shell">
+  <section id="loginView" class="login-wrap">
+    <div class="product-hero">
+      <div>
+        <div class="product-badge">ADMIN CONSOLE / 单租户 MVP</div>
+        <h1>把一次投诉，<br><span>变成一条可追溯的处理链。</span></h1>
+        <p>管理员配置策略、分派工单、复核申诉；客服处理投诉并回写结论；所有关键动作进入审计日志。号码状态变化会同步触发被叫侧版本失效。</p>
+        <div class="hero-line"></div>
+        <p>演示账号由首次部署自动生成，保存在服务器 <b>data/admin-credentials.txt</b>，不在网页中公开。</p>
+      </div>
+      <div class="panel login-card">
+        <h2>管理后台登录</h2>
+        <p>使用管理员或客服账号登录。客服只能处理工单，号码回滚与申诉通过需要管理员权限。</p>
+        <label class="field">账号<input id="loginUser" value="admin" autocomplete="username"></label>
+        <label class="field">密码<input id="loginPass" type="password" autocomplete="current-password" placeholder="请输入部署时生成的密码"></label>
+        <div class="actions"><button class="btn primary" id="btnLogin">登录</button><button class="btn ghost" id="btnFillDemo">填入管理员账号</button></div>
+        <div class="login-note">本页面为 HTTP 演示环境。正式上线前应启用 HTTPS、修改初始密码，并限制管理后台的来源 IP。</div>
+        <div class="error-box product-hide" id="loginError"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appView" class="product-hide">
+    <div class="product-head">
+      <div><div class="product-badge green" id="roleBadge">已登录</div><h2>运营与客服工作台</h2><p id="whoami">—</p></div>
+      <div class="actions"><button class="btn ghost small" id="btnRefresh">刷新数据</button><button class="btn ghost small" id="btnLogout">退出登录</button></div>
+    </div>
+
+    <nav class="product-tabs" id="tabs">
+      <button class="product-tab active" data-tab="overview">概览</button>
+      <button class="product-tab" data-tab="tickets">投诉工单</button>
+      <button class="product-tab" data-tab="appeals">申诉复核</button>
+      <button class="product-tab" data-tab="integration">集成与计费</button>
+      <button class="product-tab" data-tab="qa">智能质检</button>
+      <button class="product-tab" data-tab="settings">策略配置</button>
+      <button class="product-tab" data-tab="audit">审计日志</button>
+    </nav>
+
+    <section class="p-page" id="page-overview">
+      <div class="metric-grid">
+        <div class="metric"><div class="m-label">待处理工单</div><div class="m-value amber" id="mOpen">0</div><div class="m-sub">OPEN / TRIAGED / INVESTIGATING</div></div>
+        <div class="metric"><div class="m-label">投诉总数</div><div class="m-value cyan" id="mComplaints">0</div><div class="m-sub">手机端与客服系统来源</div></div>
+        <div class="metric"><div class="m-label">待复核申诉</div><div class="m-value amber" id="mAppeals">0</div><div class="m-sub">SUBMITTED / REVIEWING</div></div>
+        <div class="metric"><div class="m-label">确认拦截号码</div><div class="m-value red" id="mBlocked">0</div><div class="m-sub">BLOCKED 状态</div></div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div><span class="kicker">PRIORITY QUEUE</span><h3>最近工单</h3></div><span class="product-badge">按优先级排序</span></div>
+          <div class="table-wrap"><table class="queue"><thead><tr><th>工单</th><th>号码</th><th>类型</th><th>优先级</th><th>状态</th><th>时间</th></tr></thead><tbody id="recentTickets"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><span class="kicker">TRACE</span><h3>最近审计</h3></div></div>
+          <div class="timeline" id="recentAudit"></div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:16px">
+        <div class="panel">
+          <div class="panel-head"><div><span class="kicker">NODE CACHE</span><h3>被叫侧节点缓存</h3></div><button class="btn ghost small" id="btnNodeAudit">执行周期审计</button></div>
+          <div id="nodeCache" class="empty">加载中…</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><span class="kicker">SLA</span><h3>处理口径</h3></div></div>
+          <div class="kv"><span>投诉首响</span><b>按策略配置的 SLA 计时</b></div>
+          <div class="kv"><span>申诉复核</span><b>管理员双人复核建议</b></div>
+          <div class="kv"><span>回滚保护</span><b>版本 +1，进入 COOLDOWN</b></div>
+          <div class="kv"><span>数据范围</span><b>单租户默认；客服看脱敏联系方式</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-page product-hide" id="page-tickets">
+      <div class="panel">
+        <div class="panel-head"><div><span class="kicker">TICKET QUEUE</span><h3>投诉 / 申诉工单</h3></div><span class="product-badge" id="ticketCount">0 条</span></div>
+        <div class="toolbar">
+          <select id="ticketStatus"><option value="">全部状态</option><option value="OPEN">待受理</option><option value="TRIAGED">已受理</option><option value="INVESTIGATING">调查中</option><option value="RESOLVED">已处理</option><option value="REJECTED">已驳回</option><option value="CLOSED">已关闭</option></select>
+          <input id="ticketSearch" placeholder="工单号 / 号码">
+          <button class="btn primary small" id="btnTicketSearch">查询</button>
+          <div class="spacer"></div>
+          <span class="hint">点击行打开详情；回滚操作仅管理员可见。</span>
+        </div>
+        <div class="table-wrap"><table class="queue"><thead><tr><th>工单</th><th>号码</th><th>类型</th><th>优先级</th><th>状态</th><th>提交</th></tr></thead><tbody id="ticketTable"></tbody></table></div>
+      </div>
+      <div class="detail-grid product-hide" id="ticketDetail" style="margin-top:16px">
+        <div class="panel" id="ticketDetailMain"></div>
+        <div class="panel" id="ticketDetailSide"></div>
+      </div>
+    </section>
+
+    <section class="p-page product-hide" id="page-appeals">
+      <div class="panel">
+        <div class="panel-head"><div><span class="kicker">APPEAL REVIEW</span><h3>申诉复核</h3></div><span class="product-badge amber">管理员操作</span></div>
+        <div class="toolbar"><select id="appealStatus"><option value="">全部状态</option><option value="SUBMITTED">待复核</option><option value="REVIEWING">复核中</option><option value="APPROVED">已通过</option><option value="REJECTED">已驳回</option></select><button class="btn primary small" id="btnAppealSearch">查询</button></div>
+        <div class="table-wrap"><table class="queue"><thead><tr><th>申诉编号</th><th>号码</th><th>理由</th><th>状态</th><th>提交</th></tr></thead><tbody id="appealTable"></tbody></table></div>
+      </div>
+      <div class="panel product-hide" id="appealDetail" style="margin-top:16px">
+        <div class="panel-head"><div><span class="kicker">DECISION</span><h3 id="appealTitle">申诉详情</h3></div><span class="product-badge" id="appealBadge"></span></div>
+        <div class="detail-grid"><div id="appealMain"></div><div id="appealSide"></div></div>
+      </div>
+    </section>
+
+    <section class="p-page product-hide" id="page-integration">
+      <div class="two-col">
+        <div class="panel form-card">
+          <div class="panel-head"><div><span class="kicker">OUTBOUND WEBHOOK</span><h3>事件订阅</h3></div><span class="product-badge">HMAC-SHA256 签名</span></div>
+          <p class="hint" style="line-height:1.8">投诉、申诉、号码版本变化、质检告警等事件进入出站队列；服务端每 10 秒投递一次，失败按退避重试。接收方用创建时返回的 secret 校验 <b>X-CCIS-Signature</b>。</p>
+          <div class="form-2">
+            <label class="field">名称<input id="whLabel" value="客服系统回调" maxlength="60"></label>
+            <label class="field">回调 URL<input id="whUrl" placeholder="https://example.com/ccis/webhook"></label>
+          </div>
+          <label class="field" style="margin-top:12px">订阅事件（逗号分隔，* 表示全部）<input id="whEvents" value="ticket.created,appeal.approved,number.version_changed,qa.flagged"></label>
+          <label class="field" style="margin-top:12px">签名 secret（留空自动生成）<input id="whSecret" placeholder="whsec_..."></label>
+          <div class="actions"><button class="btn primary" id="btnCreateWebhook">创建订阅</button><button class="btn ghost" id="btnDispatchWebhook">立即投递</button></div>
+          <div class="success-box product-hide" id="webhookSecretBox"></div>
+          <div class="table-wrap" style="margin-top:12px"><table class="queue"><thead><tr><th>端点</th><th>事件</th><th>状态</th><th>操作</th></tr></thead><tbody id="webhookTable"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><span class="kicker">DELIVERY LOG</span><h3>最近投递</h3></div><span class="product-badge" id="deliveryCount">0 条</span></div>
+          <div class="table-wrap"><table class="queue"><thead><tr><th>事件</th><th>端点</th><th>结果</th><th>尝试</th><th>时间</th></tr></thead><tbody id="deliveryTable"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:16px">
+        <div class="panel">
+          <div class="panel-head"><div><span class="kicker">USAGE BILLING</span><h3>按量计费</h3></div><span class="product-badge" id="billPeriod">—</span></div>
+          <div class="metric-grid bill-grid">
+            <div class="metric"><div class="m-label">本月计量</div><div class="m-value cyan" id="billTotal">0</div><div class="m-sub">API / 工单 / 回滚 / Webhook</div></div>
+            <div class="metric"><div class="m-label">预计金额</div><div class="m-value amber" id="billAmount">¥0</div><div class="m-sub" id="billPlan">基础版</div></div>
+          </div>
+          <div id="billUsage" class="kv-list"></div>
+          <div class="actions"><button class="btn primary small" id="btnInvoice">生成本月账单</button></div>
+          <div class="table-wrap" style="margin-top:12px"><table class="queue"><thead><tr><th>账单</th><th>金额</th><th>状态</th><th>操作</th></tr></thead><tbody id="invoiceTable"></tbody></table></div>
+        </div>
+        <div class="panel form-card">
+          <div class="panel-head"><div><span class="kicker">PLAN</span><h3>套餐与超额单价</h3></div><span class="product-badge">演示计费</span></div>
+          <div class="form-2">
+            <label class="field">套餐名称<input id="planName" value="基础版"></label>
+            <label class="field">月费（元）<input id="planFee" type="number" min="0" step="0.01" value="0"></label>
+            <label class="field">包含用量<input id="planIncluded" type="number" min="0" value="1000"></label>
+            <label class="field">超额单价（元/单位）<input id="planOverage" type="number" min="0" step="0.001" value="0.02"></label>
+          </div>
+          <div class="actions"><button class="btn primary" id="btnSavePlan">保存套餐</button></div>
+          <div class="login-note">计费只做用量、套餐、账单状态与“标记已支付”，不接真实支付通道；正式商用需接入支付、发票与税务系统。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-page product-hide" id="page-qa">
+      <div class="panel">
+        <div class="panel-head"><div><span class="kicker">QUALITY REVIEW</span><h3>工单质检</h3></div><span class="product-badge">rule-v1 · 非大模型判断</span></div>
+        <p class="hint" style="line-height:1.8">按 SLA、证据核验、处理备注、审计可追溯、状态闭环五个维度评分；低于 85 分进入 WARN，低于 65 分进入 FAIL 并触发 qa.flagged 事件。</p>
+        <div class="toolbar"><button class="btn ghost small" id="btnReloadQa">刷新质检列表</button><span class="hint">工单处理完成后自动生成，也可在工单详情里重跑。</span></div>
+        <div class="table-wrap"><table class="queue"><thead><tr><th>工单</th><th>分数</th><th>结果</th><th>问题标签</th><th>更新时间</th><th>操作</th></tr></thead><tbody id="qaTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="p-page product-hide" id="page-settings">
+      <div class="two-col">
+        <div class="panel form-card">
+          <div class="panel-head"><div><span class="kicker">POLICY</span><h3>拦截与处置策略</h3></div><span class="product-badge">管理员</span></div>
+          <div class="form-2">
+            <label class="field">全局拦截模式<select id="setGlobal"><option value="block_confirmed">仅拦截确认级</option><option value="block_all_suspect">拦截全部疑似</option></select></label>
+            <label class="field">工单 SLA（分钟）<input id="setSla" type="number" min="30"></label>
+            <label class="field">单 IP 每小时投诉上限<input id="setRate" type="number" min="1"></label>
+            <label class="field">数据保留天数<input id="setRetention" type="number" min="30"></label>
+          </div>
+          <label class="field" style="margin-top:12px">个性化白名单（逗号分隔）<input id="setWhitelist" placeholder="1000,2000"></label>
+          <label class="field" style="margin-top:12px">号段放行（逗号分隔）<input id="setSegment" placeholder="400,800"></label>
+          <div class="check consent-box"><input type="checkbox" id="setAuto"><label for="setAuto" style="display:block">自动分派：新工单进入队列后按优先级排序 <span class="hint">（MVP 先做优先级排序，后续接入坐席路由）</span></label></div>
+          <div class="check consent-box"><input type="checkbox" id="setEvidence"><label for="setEvidence" style="display:block">投诉必须填写证据说明</label></div>
+          <div class="actions"><button class="btn primary" id="btnSaveSettings">保存策略</button><button class="btn ghost" id="btnReloadSettings">重新读取</button></div>
+          <div class="login-note">策略变更会写入审计日志；当前 MVP 的阈值仍由代码常量控制，后台先开放可运营的策略项。</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><span class="kicker">API KEY</span><h3>客服系统接入</h3></div><button class="btn ghost small" id="btnNewKey">生成新 Key</button></div>
+          <p class="hint" style="line-height:1.8">开放 API 使用 <b>X-API-Key</b>。客服系统默认使用 cs 角色，只能查看/处理工单；号码回滚需要 admin 角色 Key。完整 Key 只显示一次。</p>
+          <div id="apiKeyList" class="timeline"></div>
+          <div class="success-box product-hide" id="newKeyBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="p-page product-hide" id="page-audit">
+      <div class="panel">
+        <div class="panel-head"><div><span class="kicker">AUDIT LOG</span><h3>审计日志</h3></div><span class="product-badge">关键动作留痕</span></div>
+        <div class="toolbar"><input id="auditSearch" placeholder="操作人 / 动作 / 对象"><button class="btn primary small" id="btnAuditSearch">查询</button></div>
+        <div class="table-wrap"><table class="queue"><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th></tr></thead><tbody id="auditTable"></tbody></table></div>
+      </div>
+    </section>
+  </section>
+</main>
+<footer class="footer"><span>置信铃盾 · CCIS</span><span>单租户产品化 MVP · 非运营商现网实测</span></footer>
+<div class="toast-line" id="toast"></div>
+<script src="static/admin.js"></script>
+</body>
+</html>

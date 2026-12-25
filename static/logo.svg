@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#43d7ff"/>
+      <stop offset=".55" stop-color="#1c9cc9"/>
+      <stop offset="1" stop-color="#6f5cff"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e3453"/>
+      <stop offset="1" stop-color="#071a2f"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <path d="M128 18 L214 52 V118 C214 174 177 216 128 238 C79 216 42 174 42 118 V52 Z"
+        fill="url(#shield)" filter="url(#glow)" opacity=".92"/>
+  <path d="M128 30 L202 59 V118 C202 166 170 202 128 224 C86 202 54 166 54 118 V59 Z"
+        fill="url(#inner)" stroke="rgba(160,235,255,.55)" stroke-width="2"/>
+  <path d="M128 70 C112 70 100 82 100 98 V108 H92 C88 108 86 110 86 114 V166 C86 170 88 172 92 172 H164 C168 172 170 170 170 166 V114 C170 110 168 108 164 108 H156 V98 C156 82 144 70 128 70 Z"
+        fill="none" stroke="#43d7ff" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M112 108 V98 C112 89 119 82 128 82 C137 82 144 89 144 98 V108" fill="none" stroke="#43d7ff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="128" cy="139" r="9" fill="#43d7ff"/>
+  <path d="M124 139 H132 L135 158 H121 Z" fill="#43d7ff"/>
+  <path d="M186 52 C186 52 200 48 206 62 C212 76 202 88 202 88" fill="none" stroke="#9c8bff" stroke-width="3" opacity=".7"/>
+  <path d="M70 204 C70 204 56 208 50 194 C44 180 54 168 54 168" fill="none" stroke="#43d7ff" stroke-width="3" opacity=".55"/>
+</svg>

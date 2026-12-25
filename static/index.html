@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>置信铃盾 CCIS · 在线可演示原型</title>
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+<div class="ambient"></div>
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-mark" src="static/logo.svg" alt="置信铃盾">
+    <div>
+      <div class="brand-line">
+        <span class="brand-name">置信铃盾</span>
+        <span class="brand-badge">CCIS</span>
+      </div>
+      <div class="brand-sub">置信协同拦截系统 · 在线可演示原型</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill live"><span class="dot"></span>在线演示</span>
+    <a class="btn ghost small" href="admin.html" style="text-decoration:none">管理后台</a>
+    <a class="btn ghost small" href="complaint.html" style="text-decoration:none">手机投诉</a>
+    <button class="btn ghost small" id="btnReset">重置演示</button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">CONFIDENCE-BASED COLLABORATIVE INTERCEPTION</div>
+      <h1>让每一次拦截<br><span>有置信度，也有版本。</span></h1>
+      <p class="hero-copy">以“置信度晋升”为核心判据，以“网络侧信令协同”为执行路径，在隐私保护约束下完成垃圾电话的去重计数、交叉验证、回滚冷却与版本失效。</p>
+      <div class="hero-tags">
+        <span>匿名令牌去重</span><span>归一化熵交叉验证</span><span>版本化失效广播</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="shield-wrap">
+        <img src="static/logo.svg" alt="">
+        <div class="orbit orbit-a"></div>
+        <div class="orbit orbit-b"></div>
+        <div class="signal s1"></div><div class="signal s2"></div><div class="signal s3"></div>
+      </div>
+      <div class="hero-stat"><b id="heroBlocked">0</b><span>当前确认拦截</span></div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard">演示台</button>
+    <button class="tab" data-tab="mark">标记上报</button>
+    <button class="tab" data-tab="call">呼叫拦截</button>
+    <button class="tab" data-tab="version">申诉与版本</button>
+    <button class="tab" data-tab="experiments">实验数据</button>
+  </nav>
+
+  <section class="page active" id="page-dashboard">
+    <div class="kpi-grid">
+      <div class="card kpi"><span class="kpi-label">独立标记</span><b id="kpiMarks">0</b><small>去重后的独立用户数</small></div>
+      <div class="card kpi"><span class="kpi-label">确认拦截</span><b id="kpiBlocked" class="cyan">0</b><small>BLOCKED 状态号码</small></div>
+      <div class="card kpi"><span class="kpi-label">冷却中</span><b id="kpiCooldown" class="amber">0</b><small>申诉回滚后的观察期</small></div>
+      <div class="card kpi"><span class="kpi-label">令牌池</span><b id="kpiTokens">0</b><small>已消费 / 总注册</small></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">LIVE STATE</span><h2>号码状态</h2></div><span class="hint">点击行查看详情</span></div>
+        <div class="table-wrap">
+          <table class="data-table" id="numberTable">
+            <thead><tr><th>号码</th><th>状态</th><th>信誉分</th><th>独立数</th><th>版本</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">EVENT STREAM</span><h2>最近事件</h2></div><span class="hint">审计日志</span></div>
+        <div class="event-list" id="eventList"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">DEMO PATH</span><h2>5 分钟演示路径</h2></div></div>
+        <ol class="steps">
+          <li><b>01</b><span>标记上报：生成 20 个匿名令牌，6 个不同来源令牌上报同一声誉号码。</span></li>
+          <li><b>02</b><span>状态晋升：独立数、信誉分、交叉验证三项同时满足，号码进入 BLOCKED。</span></li>
+          <li><b>03</b><span>呼叫拦截：主叫 2001 呼叫 1000，被叫侧返回 603，展示 SIP 头域。</span></li>
+          <li><b>04</b><span>申诉回滚：版本号 +1，失效广播清除本地缓存，再次呼叫接通。</span></li>
+          <li><b>05</b><span>冷却重刷：复用旧令牌，独立数保持 0，无法二次晋升。</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">CALLED-SIDE NODE</span><h2>本地规则缓存</h2></div><button class="btn ghost small" id="btnAudit">周期审计</button></div>
+        <div class="cache-list" id="cacheList"></div>
+        <div class="mini-log" id="nodeLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-mark">
+    <div class="grid-2 wide-left">
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">PRIVACY-PRESERVING REPORT</span><h2>标记上报</h2></div><span class="pill">云端只存摘要</span></div>
+        <div class="form-grid">
+          <label>会话标识<input id="sessionId" readonly></label>
+          <label>被标记号码<select id="markNumber"><option>2001</option><option>2002</option><option>2000</option></select></label>
+          <label>标记类型<select id="markType"><option value="fraud">诈骗</option><option value="sales">推销</option><option value="one_ring">响一声</option><option value="other">其他</option></select></label>
+          <label>粗化时间窗<select id="timeWindow"><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option>T5</option><option>T6</option></select></label>
+          <label>归属地<select id="region"><option>枣庄</option><option>济南</option><option>青岛</option><option>烟台</option><option>潍坊</option><option>临沂</option></select></label>
+          <label>运营商<select id="carrier"><option>移动</option><option>联通</option><option>电信</option></select></label>
+        </div>
+        <div class="token-pick">
+          <label>选择令牌</label>
+          <select id="tokenSelect"></select>
+          <div class="muted" id="tokenHint">令牌原文只保存在本浏览器；服务端仅接收 SHA-256 摘要。</div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btnReport">上报一条标记</button>
+          <button class="btn ghost" id="btnNewSession">新演示会话</button>
+          <button class="btn ghost" id="btnGenTokens">生成/补齐令牌</button>
+        </div>
+        <div class="privacy-box">
+          <div class="privacy-title">本次上报字段</div>
+          <div class="privacy-cols">
+            <div><span class="ok">包含</span><p>号码、类型、粗化时间窗、令牌摘要、粗化归属地、运营商</p></div>
+            <div><span class="no">不包含</span><p>标记者号码、IMEI、精确位置、通话时长、接通状态</p></div>
+          </div>
+        </div>
+        <div class="result-box" id="reportResult">等待上报。</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">SCENARIOS</span><h2>一键演示</h2></div></div>
+        <div class="scenario-list">
+          <button class="scenario" data-scenario="legit"><b>合法分散</b><span>6 个不同来源令牌，触发三项判据晋升</span></button>
+          <button class="scenario" data-scenario="concentrated"><b>集中刷标</b><span>同一令牌重复 10 次，独立数仍为 1</span></button>
+          <button class="scenario" data-scenario="cooldown"><b>冷却重刷</b><span>申诉后复用旧令牌，计数保持为 0</span></button>
+        </div>
+        <div class="token-list-head"><span>本会话令牌</span><span id="tokenCount">0 / 20</span></div>
+        <div class="token-list" id="tokenList"></div>
+        <div class="callout" id="scenarioNote">先点“生成/补齐令牌”，再运行场景。所有号码均为本地测试号码，不接入真实运营商网络。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-call">
+    <div class="grid-2 wide-left">
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">SIP DECISION SIMULATOR</span><h2>呼叫拦截</h2></div><span class="pill">P-Spam-Indicator</span></div>
+        <div class="call-stage">
+          <div class="endpoint">
+            <label>主叫</label>
+            <select id="caller"><option>2001</option><option>2002</option><option>2000</option></select>
+            <small>测试分机 / 模拟号码</small>
+          </div>
+          <div class="call-arrow"><span></span><i>INVITE</i></div>
+          <div class="endpoint callee">
+            <label>被叫</label>
+            <select id="callee"><option>1000</option></select>
+            <small>被叫侧网络设备</small>
+          </div>
+        </div>
+        <div class="actions center">
+          <button class="btn primary big" id="btnCall">发起呼叫</button>
+          <button class="btn ghost" id="btnCallAfterAppeal">申诉后再次呼叫</button>
+        </div>
+        <div class="call-result" id="callResult">
+          <div class="empty-state">发起一次呼叫，观察接续、拦截或疑似提示。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">DECISION TRACE</span><h2>裁决路径</h2></div></div>
+        <div class="priority">
+          <div><b>1</b><span>个性化白名单 / 通讯录</span><em id="prioWhite">1000, 2000</em></div>
+          <div><b>2</b><span>号段放行规则</span><em id="prioSegment">400, 800</em></div>
+          <div><b>3</b><span>全局拦截设置</span><em id="prioGlobal">仅拦截确认级</em></div>
+          <div><b>4</b><span>公共号码库状态</span><em>BLOCKED / SUSPECT</em></div>
+        </div>
+        <div class="trace-box" id="traceBox">等待呼叫。</div>
+        <div class="callout">本地原型使用模拟 SIP 决策；真实 FreeSWITCH 接入时，同一裁决结果映射为 603 / 180 / 200。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-version">
+    <div class="grid-2 wide-left">
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">APPEAL / VERSION / COOLDOWN</span><h2>申诉与版本</h2></div><span class="pill amber">回滚闭环</span></div>
+        <div class="form-grid">
+          <label>选择号码<select id="appealNumber"><option>2001</option><option>2002</option></select></label>
+          <label>申诉原因<input id="appealReason" value="模拟申诉成立"></label>
+        </div>
+        <div class="actions">
+          <button class="btn danger" id="btnAppeal">模拟申诉成立</button>
+          <button class="btn ghost" id="btnFastForward">快进冷却期</button>
+          <button class="btn ghost" id="btnAudit2">执行周期审计</button>
+        </div>
+        <div class="version-timeline" id="versionTimeline">
+          <div class="timeline-empty">选择一个号码，发起申诉后观察版本号、状态与缓存变化。</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><span class="kicker">VERSION STATE</span><h2>版本状态</h2></div></div>
+        <div class="version-panel" id="versionPanel">
+          <div class="empty-state">等待申诉。</div>
+        </div>
+        <div class="callout amber">冷却期内，新上报只写审计、不计独立数；冷却期满后仍须重新满足三项判据，旧令牌不能复用。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-experiments">
+    <div class="card">
+      <div class="card-head"><div><span class="kicker">PATENT SIMULATION / NOT FIELD TEST</span><h2>专利仿真数据</h2></div><span class="pill amber">分区标注</span></div>
+      <div class="callout" id="expDisclaimer"></div>
+      <div class="table-wrap">
+        <table class="data-table" id="expTable">
+          <thead><tr><th>方案</th><th>误拦率</th><th>刷标晋升率</th><th>计数偏差</th><th>回滚残留（广播后 / 审计后）</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="callout" id="expBoundary"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>置信铃盾 · CCIS</span>
+  <span>技术名：置信协同拦截系统 / Confidence-based Collaborative Interception System</span>
+  <span>在线原型 · 非运营商实测</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="static/app.js"></script>
+</body>
+</html>

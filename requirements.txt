@@ -1,0 +1,8 @@
+# CCIS 原型运行依赖
+fastapi>=0.110
+pydantic>=2.5
+httpx>=0.27
+pytest>=8
+
+# 可选：若本机 uvicorn 正常，也可用 `uvicorn app.main:app` 启动。
+# 当前 Windows 演示环境默认使用标准库 WSGI 桥接入口 serve.py，不依赖 uvicorn。
