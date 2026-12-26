@@ -1,0 +1,10 @@
+<!--
+  Insert into conf/dialplan/default.xml if the lab needs to dial
+  2000/2001/2002. Vanilla Local_Extension only matches 1000-1019.
+-->
+    <extension name="ccis_lab_extensions">
+      <condition field="destination_number" expression="^(200[0-2])$">
+        <action application="set" data="hangup_after_bridge=true"/>
+        <action application="bridge" data="user/${destination_number}@${domain_name}"/>
+      </condition>
+    </extension>

@@ -1,6 +1,6 @@
 # FreeSWITCH / ESL 接入说明
 
-> 服务器已安装 FreeSWITCH 1.11.5，ESL 只监听 `127.0.0.1:8021`。`freeswitch/esl_controller.py` 已用 loopback 呼叫验证：`2001 → 1000` 得到 `BLOCK / 603 / CALL_REJECTED`，`2000 → 1000` 得到 `ALLOW` 并转回拨号计划。软电话注册、双向音频和运营商中继尚未验收，申报材料中不能写成“已完成真实通话实测”。
+> 网页演示仍可用 `/api/call` 模拟 SIP 裁决。在线实验床已经完成 FreeSWITCH 软电话注册、确认拦截、放行接通和双向音频验证。运营商中继仍未验收。
 
 ## 1. 目标映射
 
@@ -26,7 +26,7 @@ SIP INVITE 或 loopback 呼叫 1000
 | `2001` | 疑似/垃圾主叫测试分机 |
 | `2002` | 备用测试分机 |
 
-软电话可用 Zoiper、Linphone 或 MicroSIP 注册。当前实验床的 SIP 也只绑在本机回环地址。
+软电话可用 Zoiper、Linphone 或 MicroSIP 注册。服务器地址和域都填实验床公网地址，端口 `5060`。分机口令由部署环境变量提供，不写在仓库里。
 
 ## 3. 本机文件
 
@@ -34,20 +34,27 @@ SIP INVITE 或 loopback 呼叫 1000
 |---|---|
 | `freeswitch/esl_controller.py` | 入站 ESL 控制器 |
 | `freeswitch/00_ccis.xml` | 插入 `conf/dialplan/default.xml` 的 default 上下文开头 |
+| `freeswitch/enable_softphone.ps1` | 打开 SIP/RTP、NAT 和实验分机 |
 | `freeswitch/start-controller.cmd` | 启动控制器 |
 | `freeswitch/test_controller.py` | loopback 验收 |
+| `freeswitch/sip_lab_ua.py` | 软电话注册、双向音频和 603 验收 |
 
 不要把 `00_ccis.xml` 存成单独的 `conf/dialplan/00_ccis.xml`。同名 `default` 上下文不会合并。
 
 这台 Windows 版 FreeSWITCH 没有 `uuid_respond` API。拦截时控制器执行 `uuid_broadcast <uuid> respond::603 aleg`，再 `uuid_kill <uuid> CALL_REJECTED`。
 
-## 4. 已验证的 loopback 结果
+已裁决的呼叫必须让 park 分机匹配失败，否则默认分机拨号计划不会桥接，主叫会得到 `404`。
 
-在服务器本机执行 `python freeswitch/test_controller.py`：
+## 4. 已验证结果
 
-- `2001` 当前为 `BLOCKED`，控制器记录 `decision=BLOCK sip=603`，呼叫以 `CALL_REJECTED` 结束；
-- `2000` 当前为白名单号码，控制器记录 `decision=ALLOW sip=200`，`uuid_transfer` 成功；
-- 因为 `1000` 尚未用软电话注册，放行后的 bridge 以 `NO_ROUTE_DESTINATION` 结束。这只说明分机未注册，不说明裁决失败。
+2026年12月26日在线实验床复测：
+
+- `1000`、`2000`、`2001` 可向公网 `5060` 注册；
+- `2001` 当前为确认拦截，控制器记录 `decision=BLOCK sip=603`，呼叫返回 `603`；
+- `2000` 当前为白名单号码，控制器记录 `decision=ALLOW sip=200`，`1000` 振铃并接通；
+- 接通后双方都能收到对端 RTP 报文。
+
+服务器本机和外部网络复测都得到同一结果。运营商中继未验收。
 
 ## 5. 真实联调验收清单
 
@@ -55,9 +62,9 @@ SIP INVITE 或 loopback 呼叫 1000
 - [x] 未裁决的 `1000` 会先 park，控制器能查询 `/api/call`；
 - [x] `BLOCKED` 时呼叫被拒绝；
 - [x] `NORMAL` / 白名单时呼叫被转回拨号计划；
-- [ ] FreeSWITCH 能注册 `1000/2000/2001` 三个分机；
-- [ ] 软电话上 `2001 → 1000` 显示拒接；
-- [ ] 软电话上 `2000 → 1000` bridge 成功，双向音频正常；
+- [x] FreeSWITCH 能注册 `1000/2000/2001` 三个分机；
+- [x] 软电话上 `2001 → 1000` 显示拒接；
+- [x] 软电话上 `2000 → 1000` bridge 成功，双向音频正常；
 - [ ] 申诉后再次呼叫能接通；
 - [ ] SIP 抓包中能看到 `P-Spam-Indicator`。
 
@@ -69,4 +76,4 @@ SIP INVITE 或 loopback 呼叫 1000
 
 如果评委问“FreeSWITCH 是否已联调”：
 
-> 本地实验床已经装好 FreeSWITCH，ESL 控制器能按 CCIS 裁决拦截或放行 loopback 呼叫。软电话注册和双向音频还没有做完，所以不能把它说成完整通话实测。核心闭环（去重、晋升、回滚、版本失效）仍以自动化测试和 HTTP 流程为准。
+> 在线实验床已经装好 FreeSWITCH，ESL 控制器能按 CCIS 裁决拦截或放行呼叫。软电话可以注册，放行后可以接通并交换双向音频，确认拦截号码返回 603。这仍是实验床验证，不是运营商现网实测。核心闭环（去重、晋升、回滚、版本失效）仍以自动化测试和 HTTP 流程为准。

@@ -227,7 +227,7 @@ def call(payload: CallRequest, db_path: Path = Depends(get_db_path), node: NodeS
         "caller": payload.caller, "callee": payload.callee,
         "decision": decision, "sip_code": code, "reason": reason,
         "sip_header": cloud["sip_header"], "cloud": cloud, "node": node_result,
-        "notice": "本地 SIP 模拟；真实 FreeSWITCH 接入时使用同一 P-Spam-Indicator 语义",
+        "notice": "本接口输出与 FreeSWITCH 实验床相同的裁决语义和 P-Spam-Indicator 头域",
     }
 
 

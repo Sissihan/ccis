@@ -128,7 +128,7 @@ python -u serve.py
      → 生成 P-Spam-Indicator 头域
 ```
 
-`app/core/node.py` 维护被叫侧本地规则缓存、失效广播、版本比对、周期审计和日志。`freeswitch/esl_controller.py` 已在本机 FreeSWITCH 上用 loopback 呼叫验证同一裁决路径；软电话和双向音频尚未验收。映射方式见 `docs/FreeSWITCH接入.md`。
+`app/core/node.py` 维护被叫侧本地规则缓存、失效广播、版本比对、周期审计和日志。`freeswitch/esl_controller.py` 已在在线实验床验证同一裁决路径；软电话可以注册，放行后可接通并交换双向音频。映射方式见 `docs/FreeSWITCH接入.md`。
 
 ### 模块 C：标记端（`static/`）
 
@@ -247,6 +247,7 @@ ccis-demo/
 ├─ tests/                # 端到端测试
 ├─ scripts/              # 演示流程 / 截图脚本
 ├─ docs/                 # 演示脚本、接口、测试、FreeSWITCH
+├─ freeswitch/           # ESL 控制器、拨号计划和软电话验收
 ├─ serve.py              # 自包含启动入口
 ├─ run.ps1 / run.sh
 └─ requirements.txt
@@ -256,7 +257,7 @@ ccis-demo/
 
 申报书和答辩中应如实说明以下边界，避免把“原型”写成“运营商实测”：
 
-1. **本地实验床，不是运营商网络实测。** 网页演示仍可用 `/api/call` 输出 SIP 语义和 `P-Spam-Indicator` 头域。FreeSWITCH ESL 控制器已验证 loopback 拦截/放行，软电话通话未验收。
+1. **本地实验床，不是运营商网络实测。** 网页演示仍可用 `/api/call` 输出 SIP 语义和 `P-Spam-Indicator` 头域。FreeSWITCH ESL 控制器已验证拦截/放行，软电话可以注册并完成双向通话。
 2. **令牌方案是“客户端生成 + 摘要注册”，用于模拟盲签发语义。** 云端只保存摘要、签发时刻、会话和消费状态，不保存令牌原文，也不能由摘要反推原文；但这不是完整 RSA/BBS+ 盲签名实现。完整盲签名对应专利权利要求 2。
 3. **单节点演示。** 失效广播只演示一个被叫侧节点；多节点一致性、网络分区、广播重试不在本原型范围。
 4. **PPCA 是可选扩展。** 当前只在“实验数据”页展示专利仿真数据，不进入主演示流程；分布式设备农场攻击的 PPCA 增强需要后续单独实现和录制。
@@ -281,7 +282,7 @@ python -m pytest -q
 - 信誉分回升后，确认拦截降为疑似，版本号不变；
 - 产品化 MVP：管理员登录、投诉工单、客服角色边界、申诉通过回滚、开放 API、策略更新、审计、限流。
 
-当前结果：`6 passed`。
+当前结果：`9 passed`。
 
 真实服务流程可跑：
 

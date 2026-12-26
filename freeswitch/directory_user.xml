@@ -1,0 +1,15 @@
+<include>
+  <user id="LABEXT">
+    <params>
+      <param name="password" value="LABPASS"/>
+      <param name="vm-password" value="LABEXT"/>
+    </params>
+    <variables>
+      <variable name="toll_allow" value="domestic,international,local"/>
+      <variable name="accountcode" value="LABEXT"/>
+      <variable name="user_context" value="default"/>
+      <variable name="effective_caller_id_name" value="Extension LABEXT"/>
+      <variable name="effective_caller_id_number" value="LABEXT"/>
+    </variables>
+  </user>
+</include>

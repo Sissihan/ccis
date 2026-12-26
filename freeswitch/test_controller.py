@@ -32,12 +32,9 @@ def load_password() -> str:
     raise SystemExit("FS_ESL_PASSWORD is required")
 
 
-PASSWORD = load_password()
-
-
-def fs(command: str, check: bool = True) -> str:
+def fs(command: str, password: str, check: bool = True) -> str:
     completed = subprocess.run(
-        [FS_CLI, "-H", "127.0.0.1", "-P", "8021", "-p", PASSWORD, "-x", command],
+        [FS_CLI, "-H", "127.0.0.1", "-P", "8021", "-p", password, "-x", command],
         text=True,
         encoding="utf-8",
         errors="replace",
@@ -71,13 +68,13 @@ def expected_decision(caller: str) -> str:
     return str(http_json("/api/call", {"caller": caller, "callee": "1000"}).get("decision") or "")
 
 
-def originate(caller: str) -> str:
+def originate(caller: str, password: str) -> str:
     cmd = (
         "originate {origination_caller_id_number=%s,origination_caller_id_name=%s,"
         "ignore_early_media=true}loopback/1000/default &sleep(2500)"
         % (caller, caller)
     )
-    return fs(cmd, check=False)
+    return fs(cmd, password, check=False)
 
 
 def log_text() -> str:
@@ -87,6 +84,7 @@ def log_text() -> str:
 
 
 def main() -> None:
+    password = load_password()
     health = http_json("/api/health")
     if not health.get("ok"):
         raise SystemExit("CCIS health check failed")
@@ -97,9 +95,9 @@ def main() -> None:
     print("expected_2000:", expect_2000)
 
     before_log = log_text()
-    print("originate_2001:", originate("2001"))
-    print("originate_2000:", originate("2000"))
-    fs("hupall NORMAL_CLEARING", check=False)
+    print("originate_2001:", originate("2001", password))
+    print("originate_2000:", originate("2000", password))
+    fs("hupall NORMAL_CLEARING", password, check=False)
 
     new_log = log_text()[len(before_log) :]
     print("new_log:")

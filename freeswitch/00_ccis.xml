@@ -5,11 +5,14 @@
   Do not install it as conf/dialplan/00_ccis.xml. A second
   <context name="default"> is not merged with the vanilla context,
   so every other extension becomes unreachable.
+
+  When ccis_handled is already true, this extension must not match,
+  otherwise Local_Extension never bridges and the caller gets 404.
 -->
     <extension name="ccis_park_unscreened">
       <condition field="destination_number" expression="^1000$" break="on-false"/>
-      <condition field="${ccis_handled}" expression="^true$" break="on-true">
-        <anti-action application="set" data="ccis_handled=pending"/>
-        <anti-action application="park"/>
+      <condition field="${ccis_handled}" expression="^(?!true$).*$" break="on-false">
+        <action application="set" data="ccis_handled=pending"/>
+        <action application="park"/>
       </condition>
     </extension>
